@@ -1,0 +1,6 @@
+# Never commit real accounts or admin keys
+*service-account*.json
+*-firebase-adminsdk-*.json
+tools/teams.csv
+node_modules/
+.firebase/

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My orders | InnoHack ’27 Parts counter</title>
+<meta name="theme-color" content="#F5A623">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@700..900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<!-- SITE SWITCHER: same strip on every IIC Innovation Week site; the current one is amber. -->
+<nav class="sites" aria-label="IIC Innovation Week sites">
+  <div class="sites__in">
+    <span class="sites__label">IIC ’27</span>
+    <a href="../workshop-pass/index.html">Workshop pass</a>
+    <a href="../bingo/index.html">Bingo</a>
+    <a href="../parts-counter/index.html" aria-current="true">Parts counter</a>
+  </div>
+</nav>
+<header class="appbar" id="appbar"></header>
+
+<!--
+  ORDER STATUS
+  Left: the team's requests, newest first. Right: the selected request with a
+  six-stop progress track, the pickup ticket, the parts list and review notes.
+
+  The ticket is the receipt token. Until a moderator approves, it is hatched
+  and the code slot shows the placeholder "[Unique Token Code]". After
+  approval it turns amber and shows the code the counter person types in.
+  The same code is used again for returns.
+
+  BACKEND: GET /api/orders/mine. Push status changes with server-sent events
+  or poll every 15–30 s. The prototype listens for localStorage changes, so
+  approving in the moderator panel (another tab) updates this page live.
+-->
+<main id="main" class="page">
+  <div class="wrap">
+    <div class="pagehead">
+      <h1>My orders</h1>
+      <p>Follow each request from the AI check to pickup. Your pickup code appears here as soon as a moderator approves.</p>
+    </div>
+    <div id="body" aria-live="polite"><p class="muted">Loading your requests…</p></div>
+  </div>
+</main>
+
+<!-- Reference markup for the receipt token. status.js renders the same structure. -->
+<template id="ticket-reference">
+  <div class="ticket">
+    <div class="ticket__main">
+      <div class="ticket__top"><span class="ticket__brand">InnoHack ’27 Parts counter</span><span>Request #0000</span></div>
+      <div>
+        <p class="ticket__label">Pickup code</p>
+        <!-- BACKEND: the server issues this code on approval. Never generate it in the browser. -->
+        <p class="ticket__code" data-token-code>[Unique Token Code]</p>
+      </div>
+      <div class="ticket__meta"><div><span class="k">Team</span><b>[Team name]</b></div><div><span class="k">Approved</span><b>[Approval time]</b></div></div>
+      <p class="ticket__note">Show this code at <span class="ph">[counter location]</span>.</p>
+    </div>
+    <div class="ticket__stub"><div><span class="k">Request</span><b>#0000</b></div><div><span class="k">Parts</span><b>0</b></div><div><span class="k">Borrowed</span><b>0</b></div></div>
+  </div>
+</template>
+
+<!-- Backend: demo data until js/firebase-config.js has an apiKey, then Firebase (see FIREBASE.md) -->
+<script src="js/firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="js/mock-api.js"></script>
+<script src="js/firebase-api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/status.js"></script>
+</body>
+</html>

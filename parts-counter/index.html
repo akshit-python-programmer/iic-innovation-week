@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InnoHack ’27 Parts Counter</title>
+<meta name="description" content="Request components and 3D prints for your InnoHack ’27 build, and collect them with a pickup code.">
+<meta name="theme-color" content="#F5A623">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@700..900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#login-card">Skip to sign in</a>
+<!-- SITE SWITCHER: same strip on every IIC Innovation Week site; the current one is amber. -->
+<nav class="sites" aria-label="IIC Innovation Week sites">
+  <div class="sites__in">
+    <span class="sites__label">IIC ’27</span>
+    <a href="../workshop-pass/index.html">Workshop pass</a>
+    <a href="../bingo/index.html">Bingo</a>
+    <a href="../parts-counter/index.html" aria-current="true">Parts counter</a>
+  </div>
+</nav>
+
+<!--
+  LOGIN
+  Left: the event and a giant "Parts counter" title with a hard amber shadow,
+  a tray of parts, and the three-step flow. Right: the sign-in card.
+-->
+<main class="wrap login" id="main">
+  <section aria-labelledby="title">
+    <p class="login__event"><span class="logo__mark">IH’27</span><span>InnoHack ’27, IIC VIT Vellore</span></p>
+    <h1 class="login__title" id="title">Parts<br>counter</h1>
+    <div class="tray" id="tray" aria-hidden="true"></div>
+    <p class="login__lede">Request components and 3D prints for your build. A moderator approves each request, then you collect everything at the counter with a pickup code.</p>
+    <ol class="flow" aria-label="How it works">
+      <li><b><span class="flow__n">1</span>Request</b>Pick parts, upload your circuit and say what they’re for.</li>
+      <li><b><span class="flow__n">2</span>Approval</b>An AI check reads it first, then a moderator decides.</li>
+      <li><b><span class="flow__n">3</span>Collect</b>Show your pickup code at the counter. Use it again to return boards.</li>
+    </ol>
+  </section>
+
+  <section class="panel login__card" id="login-card" aria-labelledby="signin-title">
+    <h2 id="signin-title">Sign in</h2>
+    <p>Use the team username and password from your registration email.</p>
+
+    <div class="signedin" id="signedin" hidden>
+      <p><b>You’re signed in as <span data-team></span>.</b></p>
+      <div class="btnrow">
+        <a class="btn btn--primary" href="catalog.html">Continue to components</a>
+        <button class="btn" type="button" id="switch">Sign out</button>
+      </div>
+    </div>
+
+    <!--
+      BACKEND: authentication.
+      POST /api/auth/login with { username, password }. Credentials are
+      pre-registered per team, so there is no sign-up or reset here.
+      On success the server sets an httpOnly session cookie; on failure it
+      returns 401 and a message for #login-err. Add rate limiting.
+      The mock in js/mock-api.js accepts any non-empty pair.
+    -->
+    <form id="login" class="login__form" novalidate>
+      <div class="stack">
+        <label class="field">
+          <span class="field__label">Team username</span>
+          <input name="username" id="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. null-and-void" required>
+        </label>
+        <div class="field">
+          <label class="field__label" for="password">Password</label>
+          <div class="pw">
+            <input name="password" id="password" type="password" autocomplete="current-password" required>
+            <button type="button" id="pwtoggle" aria-pressed="false" aria-label="Show password"></button>
+          </div>
+        </div>
+        <p class="error" id="login-err" role="alert" hidden></p>
+        <button class="btn btn--primary btn--lg btn--block" type="submit">Sign in</button>
+      </div>
+    </form>
+
+    <p class="demo" id="demo"></p>
+    <p class="staff">Lost your login? Ask at the help desk, <span class="ph">[help desk location]</span>.<br>Organizers: <a href="admin.html">moderator panel</a> or <a href="counter.html">counter</a>.</p>
+  </section>
+</main>
+
+<!-- Backend: demo data until js/firebase-config.js has an apiKey, then Firebase (see FIREBASE.md) -->
+<script src="js/firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="js/mock-api.js"></script>
+<script src="js/firebase-api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

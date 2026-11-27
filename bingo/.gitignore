@@ -1,0 +1,5 @@
+# Never commit real accounts or admin keys
+*service-account*.json
+*-firebase-adminsdk-*.json
+node_modules/
+.firebase/

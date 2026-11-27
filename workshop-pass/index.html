@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Innovation Week ’27 Workshop Pass</title>
+<meta name="description" content="Reserve seats in Innovation Week ’27 workshops with your universal pass, and scan in at the door.">
+<meta name="theme-color" content="#F5A623">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@700..900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#login-card">Skip to sign in</a>
+<!-- SITE SWITCHER: same strip on every IIC Innovation Week site; the current one is amber. -->
+<nav class="sites" aria-label="IIC Innovation Week sites">
+  <div class="sites__in">
+    <span class="sites__label">IIC ’27</span>
+    <a href="../workshop-pass/index.html" aria-current="true">Workshop pass</a>
+    <a href="../bingo/index.html">Bingo</a>
+    <a href="../parts-counter/index.html">Parts counter</a>
+  </div>
+</nav>
+
+<!--
+  SIGN IN
+  Left: the event, a giant "Workshop pass" title with a hard amber shadow, a
+  tray of track illustrations and the three-step flow. Right: the sign-in card.
+  VIT students and visiting students both sign in with the email their pass is
+  registered to and a 6-digit code sent to it. No passwords to forget.
+-->
+<main class="wrap login" id="main">
+  <section aria-labelledby="title">
+    <p class="login__event"><span class="logo__mark">IW’27</span><span>Innovation Week ’27, IIC VIT Vellore</span><span class="chip">15–19 March 2027</span></p>
+    <h1 class="login__title" id="title">Workshop<br>pass</h1>
+    <div class="tray" id="tray" aria-hidden="true"></div>
+    <p class="login__lede">One Innovation Week pass gets you into every workshop of the week, whether you study at VIT or are visiting from another college. Reserve a seat in the ones you want, then show your pass at the door.</p>
+    <ol class="flow" aria-label="How it works">
+      <li><b><span class="flow__n">1</span>Get a pass</b><span>One pass covers all five days. Visiting students stay on campus.</span></li>
+      <li><b><span class="flow__n">2</span>Reserve</b><span>Hold a seat in up to <span data-max>6</span> workshops. First come, first served.</span></li>
+      <li><b><span class="flow__n">3</span>Scan in</b><span>Show your pass QR at the door. The same QR works in every room.</span></li>
+    </ol>
+  </section>
+
+  <section class="panel login__card" id="login-card" aria-labelledby="signin-title">
+    <h2 id="signin-title" tabindex="-1">Sign in</h2>
+    <p>Use the email your pass is registered to. We’ll send you a code; there’s no password.</p>
+
+    <div class="signedin" id="signedin" hidden>
+      <p><b>You’re signed in as <span data-name></span>.</b></p>
+      <div class="btnrow">
+        <a class="btn btn--primary" href="workshops.html">Continue to workshops</a>
+        <button class="btn" type="button" id="switch">Sign out</button>
+      </div>
+    </div>
+
+    <!--
+      BACKEND: authentication.
+      Step 1, POST /api/auth/code { email }: emails a 6-digit code if a pass is
+      registered to that address. Step 2, POST /api/auth/verify { email, code }:
+      sets an httpOnly session cookie. VIT students use their VIT address;
+      visiting students use the email they bought the pass with.
+      The mock in js/mock-api.js accepts any email and any 6 digits.
+    -->
+    <form id="email-form" novalidate>
+      <div class="stack">
+        <fieldset class="field">
+          <legend class="field__label">I study at</legend>
+          <div class="seg seg--block">
+            <label><input type="radio" name="kind" value="vit" checked><span>VIT</span></label>
+            <label><input type="radio" name="kind" value="ext"><span>Another college</span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label class="field__label" for="email" id="email-label">VIT email</label>
+          <input id="email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" inputmode="email" required aria-describedby="email-hint">
+          <span class="field__hint" id="email-hint">The one that ends in @vitstudent.ac.in.</span>
+        </div>
+        <p class="error" id="email-err" role="alert" hidden></p>
+        <button class="btn btn--primary btn--lg btn--block" type="submit">Email me a code</button>
+      </div>
+    </form>
+
+    <form id="code-form" novalidate hidden>
+      <div class="stack">
+        <p class="sentto">We sent a 6-digit code to <b data-sent></b>. It works for 10 minutes.</p>
+        <div class="field">
+          <label class="field__label" for="otp">Sign-in code</label>
+          <input id="otp" name="code" class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" required>
+        </div>
+        <p class="error" id="code-err" role="alert" hidden></p>
+        <button class="btn btn--primary btn--lg btn--block" type="submit">Sign in</button>
+        <p class="btnrow"><button type="button" class="linkbtn" id="change">Use a different email</button><button type="button" class="linkbtn" id="resend">Send a new code</button></p>
+      </div>
+    </form>
+
+    <p class="demo" id="demo"></p>
+    <p class="staff">No pass yet? Get one at <span class="ph">[pass sales link]</span>. Lost access to your email? Ask at the help desk, <span class="ph">[help desk location]</span>.<br>Staff: <a href="door.html">door check-in</a> or <a href="admin.html">organiser panel</a>.</p>
+  </section>
+</main>
+
+<script src="js/mock-api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

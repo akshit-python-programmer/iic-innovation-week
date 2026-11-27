@@ -1,0 +1,49 @@
+rules_version = '2';
+
+// InnoHack ’27 Bingo. Deploy with:  firebase deploy --only firestore:rules
+//
+// A Firebase project has ONE rules file. If the Bingo site shares the Parts
+// Counter's project, don't deploy this file on its own (it would replace the
+// Parts Counter rules). Paste the two blocks marked BINGO into
+// parts-counter/firestore.rules instead. The helper functions are the same.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isModerator() { return signedIn() && profile().role == 'moderator'; }
+    function isStaff() { return signedIn() && profile().role in ['moderator', 'counter']; }
+
+    // Team and staff profiles: { username, team, role }. Organizers create them.
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow write: if false;
+    }
+
+    // BINGO: open or close draws. { open: true | false }. Missing = closed.
+    match /meta/bingo {
+      allow read: if signedIn();
+      allow write: if isModerator();
+    }
+
+    // BINGO: one draw per team account, locked once written.
+    //  - create only: a second draw is an update, and updates are refused
+    //  - only while meta/bingo.open is true
+    //  - team must be the account's own team name
+    //  - drawnAt must be the server's clock (serverTimestamp), so the square,
+    //    which is drawnAt in milliseconds % 24, can't be chosen by the team
+    //  - only a moderator can delete (reset) a draw
+    match /bingo/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow create: if signedIn()
+        && uid == request.auth.uid
+        && profile().get('role', 'team') == 'team'
+        && get(/databases/$(database)/documents/meta/bingo).data.open == true
+        && request.resource.data.keys().hasOnly(['team', 'drawnAt'])
+        && request.resource.data.team == profile().team
+        && request.resource.data.drawnAt == request.time;
+      allow update: if false;
+      allow delete: if isModerator();
+    }
+  }
+}

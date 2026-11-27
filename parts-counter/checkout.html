@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review and submit | InnoHack ’27 Parts counter</title>
+<meta name="theme-color" content="#F5A623">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@700..900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<!-- SITE SWITCHER: same strip on every IIC Innovation Week site; the current one is amber. -->
+<nav class="sites" aria-label="IIC Innovation Week sites">
+  <div class="sites__in">
+    <span class="sites__label">IIC ’27</span>
+    <a href="../workshop-pass/index.html">Workshop pass</a>
+    <a href="../bingo/index.html">Bingo</a>
+    <a href="../parts-counter/index.html" aria-current="true">Parts counter</a>
+  </div>
+</nav>
+<header class="appbar" id="appbar"></header>
+
+<!--
+  REVIEW AND SUBMIT (circuit diagram + reason)
+  Three numbered steps on the left: 1 the parts and print jobs in the cart,
+  2 a circuit diagram file or Tinkercad link, 3 project name and the reason.
+  A sticky summary on the right holds the totals and the submit button.
+  Submitting opens a dialog that walks through upload, the AI check and the
+  moderator queue, then links to the order's status page.
+-->
+<main id="main" class="page">
+  <div class="wrap">
+    <div class="pagehead">
+      <h1>Review and submit</h1>
+      <p>Check your parts, attach your circuit and tell the moderators what you’re building. You’ll get a pickup code once the request is approved.</p>
+    </div>
+
+    <div id="body"></div>
+  </div>
+</main>
+
+<template id="tpl-form">
+  <div class="checkout">
+    <form id="orderform" novalidate>
+      <section class="panel step" aria-labelledby="s1">
+        <h2 class="step__title" id="s1"><span class="step__n">1</span>Your parts</h2>
+        <div id="lines"></div>
+        <div class="step__more">
+          <a class="btn btn--sm" href="catalog.html">Add components</a>
+          <a class="btn btn--sm" href="print.html">Add a 3D print</a>
+        </div>
+      </section>
+
+      <section class="panel step" aria-labelledby="s2" id="f-diagram">
+        <h2 class="step__title" id="s2"><span class="step__n">2</span>Circuit diagram</h2>
+        <p class="hint">Upload a schematic or a screenshot of your Tinkercad circuit, or paste its share link. One of the two is enough.</p>
+        <label class="drop" id="drop">
+          <input type="file" id="diagram" accept=".png,.jpg,.jpeg,.pdf,.svg,.fzz" aria-describedby="diagram-hint diagram-err">
+          <span id="drop-art"></span>
+          <span class="drop__title">Drop a diagram here, or <u>choose a file</u></span>
+          <span class="drop__hint" id="diagram-hint">PNG, JPG, PDF, SVG or Fritzing (.fzz), up to 10 MB.</span>
+        </label>
+        <div class="filecard" id="filecard" hidden></div>
+        <div class="or" aria-hidden="true">or</div>
+        <label class="field" id="f-tinkercad">
+          <span class="field__label">Tinkercad link</span>
+          <input type="url" id="tinkercad" inputmode="url" placeholder="https://www.tinkercad.com/things/…" aria-describedby="diagram-err">
+        </label>
+        <p class="error" id="diagram-err" hidden></p>
+      </section>
+
+      <section class="panel step" aria-labelledby="s3">
+        <h2 class="step__title" id="s3"><span class="step__n">3</span>What you’re building</h2>
+        <label class="field" id="f-project">
+          <span class="field__label">Project name</span>
+          <input id="project" maxlength="80" placeholder="Smart irrigation controller" aria-describedby="project-err" autocomplete="off">
+          <span class="error" id="project-err" hidden></span>
+        </label>
+        <label class="field" id="f-reason">
+          <span class="field__label">Why do you need these parts?</span>
+          <textarea id="reason" rows="6" maxlength="600" aria-describedby="reason-help reason-err"
+            placeholder="Say what each part does in your build. For example: the ESP32 reads the soil sensor and switches the pump through the relay."></textarea>
+          <span class="field__foot"><span id="reason-help">A moderator reads this, and so does the AI check. At least 40 characters.</span><span class="field__count" id="reason-count">0 / 600</span></span>
+          <span class="error" id="reason-err" hidden></span>
+        </label>
+      </section>
+    </form>
+
+    <aside class="checkout__side">
+      <div class="panel summary" aria-labelledby="sum-title">
+        <h2 id="sum-title">Summary</h2>
+        <dl class="tally" id="tally"></dl>
+        <label class="check" id="loan" hidden>
+          <input type="checkbox" id="loan-ok" form="orderform" aria-describedby="loan-err">
+          <span>We’ll return every item marked “Return after the event”, using our pickup code.</span>
+        </label>
+        <p class="error" id="loan-err" hidden></p>
+        <button class="btn btn--primary btn--lg btn--block" type="submit" form="orderform" id="submit">Submit request</button>
+        <p class="fine">An AI check reads your request first, then a moderator approves it. Your pickup code appears on My orders.</p>
+      </div>
+    </aside>
+  </div>
+</template>
+
+<!-- Progress while the request is sent. Mirrors the server steps in API.submitOrder. -->
+<dialog class="modal" id="sending" aria-labelledby="sending-title">
+  <h2 id="sending-title">Sending your request</h2>
+  <ol class="proglist" id="prog">
+    <li data-step="upload"><span class="dot"></span>Uploading your diagram and models</li>
+    <li data-step="create"><span class="dot"></span>Creating the request</li>
+    <li data-step="ai"><span class="dot"></span>AI check: reading your parts list and reason</li>
+    <li data-step="queue"><span class="dot"></span>Adding it to the moderator queue</li>
+  </ol>
+  <div class="modal__done" id="sent" hidden></div>
+</dialog>
+
+<!-- Backend: demo data until js/firebase-config.js has an apiKey, then Firebase (see FIREBASE.md) -->
+<script src="js/firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="js/mock-api.js"></script>
+<script src="js/firebase-api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/checkout.js"></script>
+</body>
+</html>

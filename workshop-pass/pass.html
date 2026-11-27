@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My pass | Innovation Week ’27</title>
+<meta name="theme-color" content="#F5A623">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@700..900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<!-- SITE SWITCHER: same strip on every IIC Innovation Week site; the current one is amber. -->
+<nav class="sites" aria-label="IIC Innovation Week sites">
+  <div class="sites__in">
+    <span class="sites__label">IIC ’27</span>
+    <a href="../workshop-pass/index.html" aria-current="true">Workshop pass</a>
+    <a href="../bingo/index.html">Bingo</a>
+    <a href="../parts-counter/index.html">Parts counter</a>
+  </div>
+</nav>
+<header class="appbar" id="appbar"></header>
+
+<!--
+  MY PASS
+  The universal pass as a perforated ticket: name, college, pass type and code
+  on the left, the QR on the stub. On a phone the QR comes first, because this
+  is the screen people hold up at the door. Below it: every workshop on the
+  pass, by day, with its status (reserved, waitlist position, checked in).
+
+  The QR holds "IW27-" and the pass code. The same code works at every door;
+  the door volunteer's screen decides whether this pass has a seat in the room.
+  BACKEND: GET /api/auth/me for the pass, GET /api/bookings/mine for the list.
+-->
+<main id="main" class="page">
+  <div class="wrap">
+    <div class="pagehead">
+      <h1>My pass</h1>
+      <p>Show this QR at the door of every workshop you’ve reserved. Turn your screen brightness up so the scanner reads it first time.</p>
+    </div>
+
+    <div id="pass"></div>
+
+    <section aria-labelledby="bk-title">
+      <div class="sechead">
+        <div>
+          <h2 id="bk-title" tabindex="-1">Your workshops</h2>
+          <p id="bk-sub"></p>
+        </div>
+        <div class="btnrow">
+          <button class="btn" type="button" id="ics" hidden>Add to calendar</button>
+          <a class="btn" href="workshops.html">Browse workshops</a>
+        </div>
+      </div>
+      <div id="list" aria-live="polite"><p class="muted">Loading your workshops…</p></div>
+    </section>
+  </div>
+</main>
+
+<!-- QR generator: qrcode-generator 1.4.4 (MIT). If it fails to load, the pass shows its code as text. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="js/mock-api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pass.js"></script>
+</body>
+</html>

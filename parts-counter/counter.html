@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counter | InnoHack ’27 Parts counter</title>
+<meta name="theme-color" content="#2B2E83">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@700..900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#code">Skip to the code field</a>
+<!-- SITE SWITCHER: same strip on every IIC Innovation Week site; the current one is amber. -->
+<nav class="sites" aria-label="IIC Innovation Week sites">
+  <div class="sites__in">
+    <span class="sites__label">IIC ’27</span>
+    <a href="../workshop-pass/index.html">Workshop pass</a>
+    <a href="../bingo/index.html">Bingo</a>
+    <a href="../parts-counter/index.html" aria-current="true">Parts counter</a>
+  </div>
+</nav>
+<header class="appbar" id="appbar"></header>
+
+<!--
+  COUNTER VERIFICATION
+  Built for a person standing at a desk with a queue: one huge code field,
+  a Release / Return switch, and a pick list sorted by bin so they can walk
+  the shelves in order. "Mark as collected" unlocks once every line is ticked.
+  Returns use the same code and list only the lent items.
+  Right: today's activity at this counter.
+
+  BACKEND: counter-staff sign-in and role check.
+  Lookup   → GET  /api/counter/lookup?code=XXXX-XXXX (rate-limited)
+  Release  → POST /api/counter/release { code }
+  Return   → POST /api/counter/return  { code, items }
+  Log      → GET  /api/counter/log?since=today
+-->
+<main id="main" class="page">
+  <div class="wrap">
+    <div class="pagehead">
+      <h1>Counter</h1>
+      <p>Type the team’s pickup code to hand over approved parts, or to take borrowed items back.</p>
+    </div>
+
+    <div class="counter">
+      <section class="panel lookup" aria-label="Look up a pickup code">
+        <fieldset>
+          <legend class="vh">What are you doing?</legend>
+          <div class="seg" id="mode">
+            <label><input type="radio" name="mode" value="release" checked><span>Release parts</span></label>
+            <label><input type="radio" name="mode" value="return"><span>Accept a return</span></label>
+          </div>
+        </fieldset>
+
+        <form id="lookup" class="stack-s" novalidate>
+          <label class="field__label" for="code">Pickup code</label>
+          <div class="lookup__row">
+            <input class="codeinput" id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false"
+              maxlength="9" size="9" placeholder="XXXX-XXXX" aria-describedby="code-hint">
+            <button class="btn btn--primary btn--lg" type="submit" id="lookup-btn">Look up</button>
+          </div>
+          <p class="hint" id="code-hint">Codes have 8 letters and digits. They never use O, 0, I or 1.</p>
+        </form>
+
+        <div id="result" aria-live="polite"></div>
+      </section>
+
+      <aside class="panel log" aria-labelledby="log-title">
+        <h2 id="log-title">Today at this counter</h2>
+        <ol id="log"></ol>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<!-- Backend: demo data until js/firebase-config.js has an apiKey, then Firebase (see FIREBASE.md) -->
+<script src="js/firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="js/mock-api.js"></script>
+<script src="js/firebase-api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/counter.js"></script>
+</body>
+</html>

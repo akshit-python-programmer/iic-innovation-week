@@ -1,0 +1,67 @@
+rules_version = '2';
+
+// InnoHack ’27 Parts counter. Deploy with:  firebase deploy --only firestore:rules
+// Roles live in users/{uid}.role: "team", "moderator" or "counter".
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isModerator() { return signedIn() && profile().role == 'moderator'; }
+    function isStaff() { return signedIn() && profile().role in ['moderator', 'counter']; }
+
+    // Team and staff profiles. Organizers create them (console or tools/create-users.js).
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow write: if false;
+    }
+
+    // Next request number. Each new request moves it up by exactly one.
+    match /meta/counter {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['next']) && request.resource.data.next == 2;
+      allow update: if signedIn() && request.resource.data.keys().hasOnly(['next']) && request.resource.data.next == resource.data.next + 1;
+    }
+
+    // Live stock. Staff change it on approval and on returns.
+    match /meta/stock {
+      allow read: if signedIn();
+      allow write: if isStaff();
+    }
+
+    match /orders/{orderId} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isStaff());
+
+      // A team can only file a request for itself, numbered by meta/counter,
+      // still under review, with no code and no moderator decision.
+      allow create: if signedIn()
+        && orderId == string(request.resource.data.no)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.team == profile().team
+        && request.resource.data.status == 'review'
+        && request.resource.data.code == null
+        && request.resource.data.moderator == null
+        && getAfter(/databases/$(database)/documents/meta/counter).data.next == request.resource.data.no + 1;
+
+      // Moderators approve or reject (and issue the code). Counter staff only
+      // move the status to collected or returned.
+      allow update: if isModerator()
+        || (isStaff()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'history'])
+            && request.resource.data.status in ['collected', 'returned']);
+
+      allow delete: if false;
+    }
+
+    // One document per pickup code keeps codes unique.
+    match /codes/{code} {
+      allow read: if isStaff();
+      allow create: if isModerator();
+    }
+
+    // Counter activity log.
+    match /log/{entry} {
+      allow read, create: if isStaff();
+    }
+  }
+}

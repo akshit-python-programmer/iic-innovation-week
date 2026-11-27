@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InnoHack ’27 Bingo Constraint</title>
+<meta name="description" content="Draw your team's random InnoHack ’27 Bingo constraint. It locks to your team, and meeting it is worth 10% of your final marks.">
+<meta name="theme-color" content="#F5A623">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23F5A623' stroke='%231B1A33' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23fff' stroke='%231B1A33' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@700..900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#draw">Skip to the draw</a>
+<!-- SITE SWITCHER: same strip on every IIC Innovation Week site; the current one is amber. -->
+<nav class="sites" aria-label="IIC Innovation Week sites">
+  <div class="sites__in">
+    <span class="sites__label">IIC ’27</span>
+    <a href="../workshop-pass/index.html">Workshop pass</a>
+    <a href="../bingo/index.html" aria-current="true">Bingo</a>
+    <a href="../parts-counter/index.html">Parts counter</a>
+  </div>
+</nav>
+
+<header class="appbar">
+  <div class="wrap appbar__in">
+    <a class="logo" href="index.html" aria-label="InnoHack ’27 Bingo, home"><span class="logo__mark">IH’27</span><span class="logo__txt">Bingo</span></a>
+    <div class="appbar__end">
+      <span class="teamtag" id="teamtag" hidden><span data-icon="team"></span><span data-team></span></span>
+      <button class="btn btn--sm" type="button" id="signout" hidden>Switch team</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap page" id="main">
+  <section class="hero" aria-labelledby="title">
+    <div>
+      <p class="eyebrow">InnoHack ’27 · IIC VIT Vellore</p>
+      <h1 class="hero__title" id="title">Bingo <span>constraint</span></h1>
+      <p class="hero__lede">Draw one random constraint for your build. It locks to your team the moment it lands, with no redraws. Build it into your project, show it at review, and earn the full Bingo score: <b>10% of your final marks</b>.</p>
+    </div>
+    <ul class="facts" aria-label="At a glance">
+      <li><b>1</b>draw per team</li>
+      <li><b>24</b>squares</li>
+      <li><b>10%</b>of final marks</li>
+    </ul>
+  </section>
+
+  <div class="play">
+    <!-- The draw panel comes first so phones show it above the card -->
+    <aside class="side">
+      <section class="panel side__panel" id="draw" aria-labelledby="draw-title" tabindex="-1">
+
+        <!-- Step 1: who's drawing -->
+        <div class="step" id="step-team">
+          <h2 id="draw-title"><span class="step__n">1</span>Your team</h2>
+          <form id="team-form" class="stack" novalidate>
+            <!-- Demo mode -->
+            <label class="field" data-mode="demo">
+              <span class="field__label">Team name</span>
+              <input name="team" id="team" autocomplete="organization" maxlength="48" placeholder="e.g. Ohm Sweet Ohm" required>
+              <span class="hint">Exactly as on your registration. Your constraint locks to this name.</span>
+            </label>
+            <!-- Firebase mode: the same team accounts as the Parts Counter -->
+            <label class="field" data-mode="firebase" hidden>
+              <span class="field__label">Team username</span>
+              <input name="username" id="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. null-and-void">
+            </label>
+            <label class="field" data-mode="firebase" hidden>
+              <span class="field__label">Password</span>
+              <input name="password" id="password" type="password" autocomplete="current-password">
+              <span class="hint">From your registration email. Your constraint locks to this team account.</span>
+            </label>
+            <p class="error" id="team-err" role="alert" hidden></p>
+            <button class="btn btn--primary btn--lg btn--block" type="submit" id="team-go">Continue</button>
+          </form>
+        </div>
+
+        <!-- Step 2: the draw -->
+        <div class="step" id="step-draw" hidden>
+          <h2><span class="step__n">2</span>Draw</h2>
+          <div class="team-line"><span>Team</span><b data-team></b></div>
+          <button class="btn btn--primary btn--xl btn--block" type="button" id="draw-btn">Draw our square</button>
+          <p class="closed" id="closed" hidden><span data-icon="clock"></span><span>Draws aren’t open yet. This button turns on as soon as the organizers open the board.</span></p>
+          <p class="hint">One draw per team. Whatever lands is locked to your team: no redraws, no swaps.</p>
+          <p class="error" id="draw-err" role="alert" hidden></p>
+        </div>
+
+        <!-- Step 3: locked -->
+        <div class="step" id="step-result" hidden>
+          <h2 id="result-title" tabindex="-1">Your constraint</h2>
+          <div id="ticket"></div>
+          <p class="hint" id="result-hint">Tap any square on the card to see what the others ask for.</p>
+        </div>
+      </section>
+      <p class="demo" id="demo-note" hidden><b>Demo mode.</b> Draws are saved in this browser only, so anyone here can type any team name. Connect Firebase (see README) to lock draws to team accounts.</p>
+    </aside>
+
+    <section class="cardwrap" aria-labelledby="card-title">
+      <h2 class="vh" id="card-title">The Bingo card: all 24 constraints</h2>
+      <div id="card"></div>
+      <p class="card-legend"><span>Tap a square to see its rule and how judges check it.</span><span>N3 is the free space and can’t be drawn.</span></p>
+    </section>
+  </div>
+
+  <section class="how" aria-labelledby="how-title">
+    <h2 id="how-title">How the Bingo score works</h2>
+    <div class="how__grid">
+      <article class="panel how__card">
+        <h3>1. Draw once</h3>
+        <p>Your square is picked by the clock: the exact millisecond your draw is recorded, divided by 24, gives the square. Nobody picks it by hand, and it locks to your team straight away.</p>
+      </article>
+      <article class="panel how__card">
+        <h3>2. Build it in</h3>
+        <p>Make the constraint part of how your project works, not a bolt-on at the end. It applies to hardware and software tracks alike.</p>
+      </article>
+      <article class="panel how__card">
+        <h3>3. Show it</h3>
+        <p>Demo it at review. Judges check it against the “Show it” line on your square, so rehearse exactly that.</p>
+      </article>
+    </div>
+    <div class="rubric">
+      <div class="rubric__head"><b id="weight">10%</b><p>of your final marks come from your Bingo constraint.</p></div>
+      <ul class="levels panel" id="levels" aria-label="Bingo score levels"></ul>
+    </div>
+  </section>
+</main>
+
+<div class="vh" id="live" aria-live="polite"></div>
+
+<!-- Data: demo until js/firebase-config.js has an apiKey, then Firebase (see README.md) -->
+<script src="js/firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/constraints.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/draw.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organiser panel | Innovation Week ’27 Staff</title>
+<meta name="theme-color" content="#2B2E83">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@700..900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<!-- SITE SWITCHER: same strip on every IIC Innovation Week site; the current one is amber. -->
+<nav class="sites" aria-label="IIC Innovation Week sites">
+  <div class="sites__in">
+    <span class="sites__label">IIC ’27</span>
+    <a href="../workshop-pass/index.html" aria-current="true">Workshop pass</a>
+    <a href="../bingo/index.html">Bingo</a>
+    <a href="../parts-counter/index.html">Parts counter</a>
+  </div>
+</nav>
+<header class="appbar" id="appbar"></header>
+
+<!--
+  ORGANISER PANEL (staff)
+  Totals across the week, then every workshop with its seat meter. Pick one to
+  see who's coming, raise or lower its capacity (extra seats go to the
+  waitlist first), download the attendee list as CSV for the speaker, or open
+  door check-in for it.
+  BACKEND: /api/admin/* routes, "organiser" role.
+-->
+<main id="main" class="page">
+  <div class="wrap">
+    <div class="pagehead">
+      <h1>Organiser panel</h1>
+      <p>Seats, waitlists and check-ins for every workshop of the week. Pick one to see who’s coming, change its capacity or download the list for the speaker.</p>
+    </div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+    <div class="mod">
+      <aside class="panel queuebox" aria-labelledby="sessions-title">
+        <h2 id="sessions-title">Workshops</h2>
+        <div id="sessions"></div>
+      </aside>
+      <section class="panel review" id="detail" aria-live="polite"><p class="muted">Loading…</p></section>
+    </div>
+  </div>
+</main>
+
+<script src="js/mock-api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

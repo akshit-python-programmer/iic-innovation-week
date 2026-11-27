@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Door check-in | Innovation Week ’27 Staff</title>
+<meta name="theme-color" content="#2B2E83">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@700..900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#code">Skip to the pass code</a>
+<!-- SITE SWITCHER: same strip on every IIC Innovation Week site; the current one is amber. -->
+<nav class="sites" aria-label="IIC Innovation Week sites">
+  <div class="sites__in">
+    <span class="sites__label">IIC ’27</span>
+    <a href="../workshop-pass/index.html" aria-current="true">Workshop pass</a>
+    <a href="../bingo/index.html">Bingo</a>
+    <a href="../parts-counter/index.html">Parts counter</a>
+  </div>
+</nav>
+<header class="appbar" id="appbar"></header>
+
+<!--
+  DOOR CHECK-IN (staff)
+  Built for a volunteer at a door with a line of people. Pick the workshop
+  once, then scan pass after pass: a handheld scanner types the code and
+  presses Enter, or the phone camera reads the QR. A reserved seat checks in
+  straight away and the field clears for the next person. Anything else says
+  what to do: already in, on the waitlist, no seat, or booked into another
+  room at this time (wrong door). Ten minutes after the start, release the
+  no-shows and admit waitlisted people and walk-ins into the free seats.
+  BACKEND: /api/door/* routes, "door" role, rate-limited.
+-->
+<main id="main" class="page">
+  <div class="wrap">
+    <div class="pagehead">
+      <h1>Door check-in</h1>
+      <p>Scan each pass as people walk in. A reserved seat checks in straight away; anyone else can take a free seat once the no-shows are released.</p>
+    </div>
+
+    <div class="counter">
+      <section class="panel lookup" aria-label="Scan passes">
+        <div class="field">
+          <label class="field__label" for="ws">Workshop at this door</label>
+          <select id="ws"></select>
+        </div>
+        <div class="sessionbar" id="sessionbar" aria-live="polite"></div>
+
+        <form id="scan" class="stack-s" novalidate>
+          <label class="field__label" for="code">Pass code</label>
+          <div class="lookup__row">
+            <input id="code" class="codeinput" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" aria-describedby="code-hint" enterkeyhint="go">
+            <button class="btn btn--primary btn--lg" type="submit" id="scan-btn">Check in</button>
+          </div>
+          <p class="hint" id="code-hint">A handheld scanner types the code and presses Enter for you. Or type the 8 characters under the QR.</p>
+          <p class="btnrow"><button class="linkbtn" type="button" id="cam" hidden></button></p>
+          <div class="scanner" id="scanner" hidden>
+            <video id="video" playsinline muted></video>
+            <div class="scanner__frame" aria-hidden="true"></div>
+            <button class="btn btn--sm" type="button" id="cam-stop">Stop camera</button>
+          </div>
+        </form>
+
+        <div id="result"></div>
+      </section>
+
+      <aside class="side">
+        <section class="panel note" id="room" aria-labelledby="room-title"></section>
+        <section class="panel log" aria-labelledby="log-title">
+          <h2 id="log-title">At this door</h2>
+          <div id="log"></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<script src="js/mock-api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/door.js"></script>
+</body>
+</html>
